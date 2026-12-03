@@ -8,6 +8,8 @@ const eccButton = document.getElementById("eccentric-button");
 const upButton = document.getElementById("up-button");
 const downButton = document.getElementById("down-button");
 const resetButton = document.getElementById("reset-button");
+const sendWheelDiameterButton = document.getElementById("send-wheel-diameter-button");
+const wheelDiameterInput = document.getElementById("wheel-diameter-input");
 
 // BLUETOOTH
 const deviceName = "ESP32_ENCODER";
@@ -57,6 +59,8 @@ connectButton.addEventListener("click",async () => {
 //   connected.style.display = 'block';
   connectButton.style.display = 'none';
   disconnectedContainer.style.display = 'initial';
+
+  await setWheelDiameter();
 });
 
 disconnectButton.addEventListener("click", async ()=>{
@@ -108,6 +112,37 @@ async function sendBluetooth(text)
     await sendCharacteristic.writeValueWithResponse(data);
 }
 
+sendWheelDiameterButton.addEventListener("click",async ()=>{
+
+    const wheelDiameter = wheelDiameterInput.value;
+    await setWheelDiameter(wheelDiameter);
+    document.getElementById("settings-offcanvas-button").click();
+});
+
+
+
+async function loadWheelDiameter()
+{
+    const wheelDiameter = localStorage.getItem("encoderWheelDiameter");
+    if(wheelDiameter)
+    {
+        await setWheelDiameter(wheelDiameter);
+    }
+}
+
+async function setWheelDiameter(diameter)
+{
+    if(diameter != null)
+    {
+        wheelDiameterInput.value = diameter;
+    }
+    else
+    {
+        diameter = wheelDiameterInput.value;
+    }
+    if(sendCharacteristic) await sendBluetooth(`cmd-dia${diameter}`);
+    localStorage.setItem("encoderWheelDiameter", diameter);
+}
 
 // REP FUNCTIONS
 
@@ -215,6 +250,7 @@ resetButton.addEventListener("click",async ()=>{
 
 
 
+
 // RESPONSE POP UPS
 
 function createElementFromHTML(htmlString) {
@@ -236,3 +272,4 @@ function addPopup(text)
 
 
 updateReps();
+(async ()=>await loadWheelDiameter())()
