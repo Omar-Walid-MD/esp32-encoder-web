@@ -1,2 +1,2 @@
 # ignore any directory that ends with dist:
-dist*/
+bootstrap-5.0.2-dist/
