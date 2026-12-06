@@ -17,13 +17,16 @@ const primaryServiceUuid =  '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 const receiveCharUuid =     '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const sendCharUuid =        '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 
-let device, sendCharacteristic, receiveCharacteristic;
+let server, device, sendCharacteristic, receiveCharacteristic;
 
 // REPS
 let reps = [];
 let currentRepIndex = 0;
 let viewing = "con"; // "con" | "ecc"
 let direction = "up"; // "up" | "down"
+
+let mode = "reps";
+let lastReadDistance = 0;
 
 
 // reps.push({con:{rom:80,vmax:1.80,vmp:0.9},ecc:{rom:80,vmax:1.07,vmean:0.8}})
@@ -90,11 +93,13 @@ function handleCharacteristicChange(event){
     console.log("Characteristic value changed: ", value);
     if(value.startsWith("con-"))
     {
+        if(mode !== "reps") return;
         const {rom, vmax, vmp} = JSON.parse(value.substring(4));
         addConcentricRep({rom,vmax,vmp});
     }
     else if(value.startsWith("ecc-"))
     {
+        if(mode !== "reps") return;
         const {rom, mean_v, vmax} = JSON.parse(value.substring(4));
         addEccentricRep({rom,vmean:mean_v,vmax});
     }
@@ -102,14 +107,33 @@ function handleCharacteristicChange(event){
     {
         addPopup(value.substring(4));
     }
+    else if(value.startsWith("d-"))
+    {
+        const distance = parseFloat(value.substring(2));
+        lastReadDistance = distance;
+        document.querySelectorAll(".encoder-distance").forEach(span => {
+            span.textContent = distance;
+        });
+    }
 
 }
 
-async function sendBluetooth(text)
+export async function sendBluetooth(text)
 {
+    if(!sendCharacteristic) return;
     const encoder = new TextEncoder();
     const data = encoder.encode(text);
     await sendCharacteristic.writeValueWithResponse(data);
+}
+
+export function getLastReadDistance()
+{
+    return lastReadDistance;
+}
+
+export function setMode(newMode)
+{
+    mode = newMode;
 }
 
 sendWheelDiameterButton.addEventListener("click",async ()=>{
@@ -128,6 +152,7 @@ async function loadWheelDiameter()
     {
         await setWheelDiameter(wheelDiameter);
     }
+    
 }
 
 async function setWheelDiameter(diameter)
@@ -140,7 +165,8 @@ async function setWheelDiameter(diameter)
     {
         diameter = wheelDiameterInput.value;
     }
-    if(sendCharacteristic) await sendBluetooth(`cmd-dia${diameter}`);
+    await sendBluetooth(`cmd-dia${diameter}`);
+    await sendBluetooth("cmd-distance-on");
     localStorage.setItem("encoderWheelDiameter", diameter);
 }
 
@@ -244,10 +270,14 @@ resetButton.addEventListener("click",async ()=>{
     currentRepIndex = 0;
     setViewing("con");
 
-    await sendBluetooth("cmd-reset");
+    await resetEncoder();
 
 });
 
+async function resetEncoder()
+{
+    await sendBluetooth("cmd-reset");
+}
 
 
 

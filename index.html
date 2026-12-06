@@ -32,11 +32,18 @@
 
     <div id="popup-container"></div>
 
-    <button class="btn btn-primary dark-background border-0 m-3" id="settings-offcanvas-button" style="width: 50px; height: 50px;" type="button" data-bs-toggle="offcanvas" data-bs-target="#settings-offcanvas" aria-controls="offcanvasExample">
-      <img src="./img/settings.svg" height="30" />
-    </button>
+    <div class="d-flex flex-row gap-2 m-3">
+      <button class="btn btn-primary dark-background border-0 " id="settings-offcanvas-button" style="width: 50px; height: 50px;" type="button" data-bs-toggle="offcanvas" data-bs-target="#settings-offcanvas" aria-controls="offcanvasExample">
+        <img src="./img/settings.svg" height="30" />
+      </button>
+      <div class="dark-background text-white d-flex flex-row align-items-center rounded-2 px-3">
+        D:&nbsp;
+        <span class="encoder-distance">0</span>
+        mm
+      </div>
 
-    
+    </div>
+
 
     <div class="container position-relative pt-5 p-m-0">
       <div
@@ -91,10 +98,48 @@
             <button class="btn btn-primary" id="send-wheel-diameter-button">Send</button>
           </div>
         </div>
+        <hr />
+        <div class="mb-3">
+           <button type="button" id="calibration-modal-button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#calibrationModal">
+            Calibrate Distance
+          </button>
+        </div>
       </div>
     </div>
 
+
+
+  
+    <!-- Calibration Modal -->
+    <div class="modal fade" id="calibrationModal" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-focus="false" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Calibration</h5>
+          </div>
+          <div class="modal-body">
+            <div id="calibration-step" class="d-flex flex-column align-items-center gap-3">
+                <span>Calibrate to</span>
+                <h1 style="font-size: 4rem;"></h1>
+                <div class="fs-5">
+                  <span>Encoder Distance: </span>
+                  <span class="encoder-distance">0</span>
+                  <span>mm</span>
+                </div>
+                <button id="calibration-next-button" class="btn btn-primary">Next</button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="reset-distance-button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="resetEncoder()">Reset Encoder</button>
+            <button type="button" id="calibration-close-button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel Calibration</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+
     <script src="bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
-    <script src="main.js"></script>
+    <script src="main.js" type="module"></script>
+    <script src="calibration.js" type="module"></script>
   </body>
 </html>
