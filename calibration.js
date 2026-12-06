@@ -1,12 +1,13 @@
-import {sendBluetooth, getLastReadDistance, setMode} from "./main.js";
+import {sendBluetooth, getLastReadDistance, setMode, resetEncoder} from "./main.js";
 
 const calibStepContainer = document.getElementById('calibration-step');
 const calibModalButton = document.getElementById('calibration-modal-button'); 
 const calibNextButton = document.getElementById('calibration-next-button'); 
 const calibCloseButton = document.getElementById('calibration-close-button'); 
+const calibResetButton = document.getElementById('calibration-reset-button'); 
 
-const calibMarkers = [0,100,200,300,400,500,600,700,800,900,1000];
-const calibValues = [0,0,0,0,0,0,0,0,0,0,0];
+const calibMarkers = [0,100,200,300,400,500,600,700,800,900,1000,0];
+const calibValues = [0,0,0,0,0,0,0,0,0,0,0,0];
 let currentCalibIndex = 0;
 
 // trueMm: reference distances; measMm: raw ESP readings taken with the ESP gain = 1; same length
@@ -43,14 +44,7 @@ function fitGain(trueMm, measMm, countMm) {
   };
 }
 
-async function loadCalib()
-{
-    const calibGain = localStorage.getItem("encoderCalibrationGain");
-    if(calibGain)
-    {
-        await sendCalib(calibGain);
-    }
-}
+
 
 async function sendCalib(calibGain)
 {
@@ -92,6 +86,8 @@ calibNextButton.addEventListener("click",async ()=>{
 
 });
 
-(async()=>loadCalib())();
+calibResetButton.addEventListener("click",async ()=>{
+    await resetEncoder();
+});
 
 

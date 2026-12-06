@@ -58,12 +58,20 @@ connectButton.addEventListener("click",async () => {
     _startNotifications(receiveCharacteristic);
 
   
-  device.ongattserverdisconnected = onDisconnected;
-//   connected.style.display = 'block';
-  connectButton.style.display = 'none';
-  disconnectedContainer.style.display = 'initial';
+    device.ongattserverdisconnected = onDisconnected;
+    //   connected.style.display = 'block';
+    connectButton.style.display = 'none';
+    disconnectedContainer.style.display = 'initial';
 
-  await setWheelDiameter();
+    await setWheelDiameter();
+
+    await sendBluetooth("cmd-distance-on");
+
+    const calibGain = localStorage.getItem("encoderCalibrationGain");
+    if(calibGain)
+    {
+        await sendBluetooth(`cmd-cal${calibGain}`);
+    }
 });
 
 disconnectButton.addEventListener("click", async ()=>{
@@ -166,8 +174,10 @@ async function setWheelDiameter(diameter)
         diameter = wheelDiameterInput.value;
     }
     await sendBluetooth(`cmd-dia${diameter}`);
-    await sendBluetooth("cmd-distance-on");
     localStorage.setItem("encoderWheelDiameter", diameter);
+
+    
+
 }
 
 // REP FUNCTIONS
@@ -274,7 +284,7 @@ resetButton.addEventListener("click",async ()=>{
 
 });
 
-async function resetEncoder()
+export async function resetEncoder()
 {
     await sendBluetooth("cmd-reset");
 }
